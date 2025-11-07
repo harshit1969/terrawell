@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>TerraWell - Mindful Carbon & Wellness Tracker</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* Global Reset and Base */
+  :root {
+    --primary: #10B981;
+    --primary-light: #34D399;
+    --primary-dark: #059669;
+    --secondary: #3B82F6;
+    --accent: #8B5CF6;
+    --text: #F9FAFB;
+    --text-light: #D1D5DB;
+    --background: #111827;
+    --card-bg: #1F2937;
+    --border: #374151;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+    --radius: 12px;
+  }
+
+  [data-theme="light"] {
+    --primary: #10B981;
+    --primary-light: #34D399;
+    --primary-dark: #059669;
+    --secondary: #3B82F6;
+    --accent: #8B5CF6;
+    --text: #1F2937;
+    --text-light: #6B7280;
+    --background: #F9FAFB;
+    --card-bg: #FFFFFF;
+    --border: #E5E7EB;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0; padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'Inter', sans-serif;
+    background-color: var(--background);
+    color: var(--text);
+    overflow: hidden;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    max-height: 100vh;
+    position: relative;
+  }
+
+  /* Animated Background */
+  .background-animation {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: hidden;
+  }
+
+  .floating-leaf {
+    position: absolute;
+    opacity: 0.1;
+    animation: float 20s infinite linear;
+  }
+
+  .leaf-1 {
+    top: 10%;
+    left: 5%;
+    width: 80px;
+    height: 80px;
+    background: radial-gradient(circle, var(--primary) 0%, transparent 70%);
+    animation-delay: 0s;
+  }
+
+  .leaf-2 {
+    top: 60%;
+    left: 80%;
+    width: 120px;
+    height: 120px;
+    background: radial-gradient(circle, var(--secondary) 0%, transparent 70%);
+    animation-delay: -5s;
+  }
+
+  .leaf-3 {
+    top: 80%;
+    left: 20%;
+    width: 60px;
+    height: 60px;
+    background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+    animation-delay: -10s;
+  }
+
+  .leaf-4 {
+    top: 30%;
+    left: 70%;
+    width: 100px;
+    height: 100px;
+    background: radial-gradient(circle, var(--primary-light) 0%, transparent 70%);
+    animation-delay: -15s;
+  }
+
+  @keyframes float {
+    0% {
+      transform: translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-20px) rotate(180deg);
+    }
+    100% {
+      transform: translateY(0) rotate(360deg);
+    }
+  }
+
+  /* Mobile Warning */
+  .mobile-warning {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(17, 24, 39, 0.95);
+    z-index: 1000;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .mobile-warning.active {
+    display: flex;
+  }
+
+  .warning-icon {
+    font-size: 4rem;
+    margin-bottom: 1.5rem;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+
+  .warning-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--primary);
+  }
+
+  .warning-text {
+    font-size: 1rem;
+    margin-bottom: 2rem;
+    max-width: 400px;
+    line-height: 1.6;
+  }
+
+  .warning-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* Game Section */
+  .game-section {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--background);
+    z-index: 1000;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    overflow-y: auto;
+  }
+
+  .game-section.active {
+    display: flex;
+  }
+
+  .game-container {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .game-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--primary);
+  }
+
+  .game-description {
+    margin-bottom: 1.5rem;
+    color: var(--text-light);
+    line-height: 1.5;
+  }
+
+  .game-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 1.5rem;
+  }
+
+  .game-cell {
+    aspect-ratio: 1;
+    background: var(--background);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-height: 50px;
+    position: relative;
+  }
+
+  .game-cell:hover {
+    background: var(--border);
+  }
+
+  .game-cell.eco-item {
+    background: rgba(16, 185, 129, 0.2);
+    color: var(--primary);
+  }
+
+  .game-cell.waste-item {
+    background: rgba(239, 68, 68, 0.2);
+    color: #EF4444;
+  }
+
+  .game-cell.hidden {
+    background: var(--border);
+    color: transparent;
+  }
+
+  .game-stats {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .game-score {
+    font-weight: 600;
+  }
+
+  .game-timer {
+    font-weight: 600;
+  }
+
+  .game-lives {
+    font-weight: 600;
+    color: #EF4444;
+  }
+
+  .game-message {
+    margin-bottom: 1rem;
+    min-height: 24px;
+    font-weight: 500;
+  }
+
+  .game-success {
+    color: var(--primary);
+  }
+
+  .game-error {
+    color: #EF4444;
+  }
+
+  /* Music Promotion Button */
+  .music-promotion-btn {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    background: linear-gradient(135deg, #8B5CF6, #3B82F6);
+    border: none;
+    border-radius: 50px;
+    padding: 0.75rem 1.25rem;
+    color: white;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    z-index: 50;
+    transition: all 0.3s ease;
+  }
+
+  .music-promotion-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4);
+  }
+
+  /* Small Album Promotion */
+  .album-promotion {
+    display: none;
+    position: fixed;
+    bottom: 5rem;
+    right: 1rem;
+    background: linear-gradient(135deg, #8B5CF6, #3B82F6);
+    border-radius: var(--radius);
+    padding: 1rem;
+    box-shadow: var(--shadow);
+    max-width: 280px;
+    z-index: 50;
+    animation: slideInUp 0.3s ease;
+  }
+
+  @keyframes slideInUp {
+    from {
+      transform: translateY(20px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .album-promotion.active {
+    display: block;
+  }
+
+  .album-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .album-cover-small {
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .album-cover-small img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .album-info {
+    flex: 1;
+  }
+
+  .album-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: white;
+    margin-bottom: 0.1rem;
+  }
+
+  .album-artist {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .album-description {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .album-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .close-album {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    opacity: 0.7;
+  }
+
+  .close-album:hover {
+    opacity: 1;
+  }
+
+  /* Header */
+  header {
+    background: var(--card-bg);
+    color: var(--text);
+    padding: 1rem 1.5rem;
+    box-shadow: var(--shadow);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 10;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 700;
+    font-size: 1.25rem;
+  }
+
+  .logo-icon {
+    background: var(--primary);
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .user-profile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+  }
+
+  .user-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    border: 2px solid var(--border);
+    font-size: 1.1rem;
+  }
+
+  .user-name {
+    font-weight: 500;
+    display: none;
+  }
+
+  .theme-toggle, .game-toggle {
+    background: none;
+    border: none;
+    color: var(--text);
+    cursor: pointer;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.3s ease;
+    font-size: 1.3rem;
+  }
+
+  .theme-toggle:hover, .game-toggle:hover {
+    background: var(--border);
+  }
+
+  /* Goals Marquee */
+  .goals-marquee {
+    background: rgba(16, 185, 129, 0.1);
+    padding: 0.5rem 1rem;
+    overflow: hidden;
+    white-space: nowrap;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .goals-marquee span {
+    display: inline-block;
+    padding-left: 100%;
+    animation: scrollGoals 30s linear infinite;
+    font-size: 0.875rem;
+    color: var(--primary-light);
+    font-weight: 500;
+  }
+
+  @keyframes scrollGoals {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+
+  /* Main Layout */
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    overflow: hidden;
+    max-height: calc(100vh - 140px);
+  }
+
+  /* Left Panel - Forms & Stats */
+  .left-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    overflow-y: auto;
+  }
+
+  /* Right Panel - Data & Info */
+  .right-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    overflow-y: auto;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: between;
+    align-items: center;
+    margin-bottom: 1.25rem;
+  }
+
+  .card-title {
+    font-weight: 600;
+    font-size: 1.125rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* Activity Form */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .form-group.full-width {
+    grid-column: 1 / -1;
+  }
+
+  label {
+    font-weight: 500;
+    color: var(--text);
+    font-size: 0.875rem;
+  }
+
+  select, input, textarea {
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.875rem;
+    outline: none;
+    transition: all 0.3s ease;
+    font-family: 'Inter', sans-serif;
+    background: var(--card-bg);
+    color: var(--text);
+  }
+
+  select:focus, input:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  button {
+    background: var(--primary);
+    font-weight: 500;
+    font-size: 0.875rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    border: none;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  button:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+  }
+
+  button.secondary {
+    background: var(--card-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  button.secondary:hover {
+    background: var(--background);
+  }
+
+  /* Stats */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .stat-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+    text-align: center;
+    transition: transform 0.3s ease;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .stat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 0.75rem;
+    font-size: 1.25rem;
+  }
+
+  .co2-icon { background: rgba(239, 68, 68, 0.1); color: #EF4444; }
+  .activity-icon { background: rgba(59, 130, 246, 0.1); color: #3B82F6; }
+  .plastic-icon { background: rgba(16, 185, 129, 0.1); color: #10B981; }
+  .wellness-icon { background: rgba(139, 92, 246, 0.1); color: #8B5CF6; }
+
+  .stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.25rem;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-light);
+  }
+
+  /* Activity Log */
+  .table-container {
+    overflow: auto;
+    max-height: 300px;
+  }
+
+  #logTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  #logTable thead {
+    position: sticky;
+    top: 0;
+    background: var(--card-bg);
+  }
+
+  #logTable thead tr {
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  #logTable th {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-weight: 500;
+    color: var(--text-light);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  #logTable td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  #logTable tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  #logTable tbody tr:hover {
+    background: rgba(16, 185, 129, 0.03);
+  }
+
+  /* Month Navigation */
+  .month-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .month-nav button {
+    background: var(--card-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0.5rem 1rem;
+  }
+
+  .month-nav button:hover {
+    background: var(--background);
+  }
+
+  #currentMonth {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* Total CO2 */
+  #footprint {
+    font-weight: 600;
+    text-align: center;
+    margin: 1rem 0;
+    padding: 1rem;
+    background: rgba(239, 68, 68, 0.05);
+    border-radius: 8px;
+    color: #EF4444;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  /* Action buttons */
+  .action-buttons {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .action-buttons button {
+    flex: 1;
+  }
+
+  /* Mental wellness section */
+  .wellness-tips {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .wellness-tip {
+    background: rgba(16, 185, 129, 0.05);
+    padding: 1rem;
+    border-radius: 8px;
+    border-left: 3px solid var(--primary);
+  }
+
+  .wellness-tip h3 {
+    color: var(--text);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .wellness-tip p {
+    font-size: 0.75rem;
+    color: var(--text-light);
+    line-height: 1.5;
+  }
+
+  /* Footer */
+  footer {
+    background: var(--card-bg);
+    color: var(--text-light);
+    text-align: center;
+    padding: 1rem;
+    font-size: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .team-credit {
+    font-weight: 600;
+    margin-top: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  /* Modal */
+  .modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .modal.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .modal-content {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    width: 90%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    transform: translateY(10px);
+    transition: transform 0.3s ease;
+  }
+
+  .modal.active .modal-content {
+    transform: translateY(0);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: between;
+    align-items: center;
+    margin-bottom: 1.25rem;
+  }
+
+  .modal-title {
+    font-weight: 600;
+    font-size: 1.25rem;
+    color: var(--text);
+  }
+
+  .close-modal {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--text-light);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+  }
+
+  .close-modal:hover {
+    color: var(--text);
+  }
+
+  /* Hide class */
+  .hide {
+    display: none !important;
+  }
+
+  /* New Features */
+  .achievement-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(16, 185, 129, 0.1);
+    padding: 0.5rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--primary);
+    margin-top: 0.5rem;
+  }
+
+  .impact-visual {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    margin-top: 0.5rem;
+    overflow: hidden;
+  }
+
+  .impact-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    main {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      padding: 1rem;
+    }
+    
+    .left-panel, .right-panel {
+      max-height: 50vh;
+    }
+    
+    .user-name {
+      display: none;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .personal-info,
+    .form-grid,
+    .stats-grid,
+    .wellness-tips {
+      grid-template-columns: 1fr;
+    }
+    
+    .action-buttons {
+      flex-direction: column;
+    }
+    
+    header {
+      padding: 1rem;
+    }
+    
+    .logo {
+      font-size: 1.125rem;
+    }
+    
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+    }
+    
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+    }
+    
+    .card {
+      padding: 1.25rem;
+    }
+    
+    .game-container {
+      padding: 1rem;
+    }
+    
+    .game-cell {
+      font-size: 1rem;
+      min-height: 45px;
+    }
+    
+    .album-promotion {
+      right: 0.5rem;
+      left: 0.5rem;
+      max-width: none;
+    }
+    
+    .music-promotion-btn {
+      right: 0.5rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    header {
+      padding: 0.75rem 1rem;
+    }
+    
+    .header-controls {
+      gap: 0.5rem;
+    }
+    
+    .theme-toggle, .game-toggle {
+      width: 40px;
+      height: 40px;
+      font-size: 1.2rem;
+    }
+    
+    main {
+      padding: 0.75rem;
+      gap: 1rem;
+    }
+    
+    .card {
+      padding: 1rem;
+    }
+    
+    .stats-grid {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    
+    .form-grid {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    
+    .month-nav {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    
+    .month-nav button {
+      width: 100%;
+    }
+    
+    .goals-marquee {
+      padding: 0.5rem;
+    }
+    
+    .goals-marquee span {
+      font-size: 0.75rem;
+    }
+    
+    .warning-actions {
+      flex-direction: column;
+    }
+    
+    .warning-actions button {
+      width: 100%;
+    }
+    
+    .game-board {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .mobile-warning.active {
+      display: flex;
+    }
+  }
+</style>
+
+<!-- jsPDF & AutoTable CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+
+</head>
+<body>
+
+<!-- Animated Background -->
+<div class="background-animation">
+  <div class="floating-leaf leaf-1"></div>
+  <div class="floating-leaf leaf-2"></div>
+  <div class="floating-leaf leaf-3"></div>
+  <div class="floating-leaf leaf-4"></div>
+</div>
+
+<!-- Mobile Warning -->
+<div class="mobile-warning" id="mobileWarning">
+  <div class="warning-icon">🌿</div>
+  <div class="warning-title">Better Experience on Desktop</div>
+  <div class="warning-text">
+    For the best TerraWell experience with all features fully accessible, we recommend using a laptop or desktop computer. The comprehensive carbon tracking and wellness features work best with more screen space.
+  </div>
+  <div class="warning-actions">
+    <button class="secondary" id="tryAnywayBtn">Try Anyway</button>
+    <button id="playGameBtn">Play Eco Game</button>
+  </div>
+</div>
+
+<!-- Game Section -->
+<div class="game-section" id="gameSection">
+  <div class="game-container">
+    <div class="game-title">♻️ Eco Sort Challenge</div>
+    <div class="game-description">
+      Sort the eco-friendly items from the waste! Click on sustainable items to earn points. Avoid clicking on waste items! Items will disappear after 2 seconds!
+    </div>
+    <div class="game-stats">
+      <div class="game-score">Score: <span id="gameScore">0</span></div>
+      <div class="game-timer">Time: <span id="gameTimer">45</span>s</div>
+      <div class="game-lives">Lives: <span id="gameLives">3</span> ❤️</div>
+    </div>
+    <div class="game-message" id="gameMessage"></div>
+    <div class="game-board" id="gameBoard"></div>
+    <div class="action-buttons">
+      <button id="restartGameBtn">Restart Game</button>
+      <button class="secondary" id="closeGameBtn">Back to App</button>
+    </div>
+  </div>
+</div>
+
+<!-- Small Album Promotion -->
+<div class="album-promotion" id="albumPromotion">
+  <button class="close-album" id="closeAlbumBtn">×</button>
+  <div class="album-header">
+    <div class="album-cover-small">
+      <img src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/fa/f5/77/faf577f6-7141-7da8-c294-0d364159e2ab/7300346681257.jpg/316x316bb.webp" alt="20 Years Directed Album Cover">
+    </div>
+    <div class="album-info">
+      <div class="album-title">20 Years Directed</div>
+      <div class="album-artist">by Harmanz</div>
+    </div>
+  </div>
+  <div class="album-description">
+    Experience the journey of two decades through soulful melodies and powerful lyrics.
+  </div>
+  <div class="album-actions">
+    <button onclick="window.open('https://harmanz.onrender.com/', '_blank')" style="flex: 1; background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3);">
+      Listen Now
+    </button>
+  </div>
+</div>
+
+<!-- Music Promotion Button -->
+<button class="music-promotion-btn" id="musicPromotionBtn">
+  🎵 Discover Music
+</button>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🌍</div>
+    <span>TerraWell</span>
+  </div>
+  <div class="header-controls">
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle light mode" title="Toggle Theme">
+      🌙
+    </button>
+    <button class="game-toggle" id="gameToggle" aria-label="Play eco game" title="Play Eco Game">
+      🎮
+    </button>
+    <div class="user-profile" id="userProfile">
+      <div class="user-avatar" id="userAvatar">U</div>
+      <div class="user-name" id="userName">User</div>
+    </div>
+  </div>
+</header>
+
+<div class="goals-marquee" id="goalsMarquee">
+  <span>Set your eco-goals by clicking your profile picture</span>
+</div>
+
+<main role="main">
+  <!-- Left Panel - Forms & Stats -->
+  <div class="left-panel">
+    <!-- Activity Form -->
+    <div class="card" id="activitySection">
+      <div class="card-header">
+        <div class="card-title">Log Daily Eco-Activities</div>
+      </div>
+      <form id="activityForm" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="transportType">Transport Type</label>
+            <select id="transportType" required>
+              <option value="">-- Select --</option>
+              <option value="walk">Walking</option>
+              <option value="bike">Bicycle</option>
+              <option value="ev">Electric Vehicle</option>
+              <option value="public">Public Transport</option>
+              <option value="car">Car (Petrol/Diesel)</option>
+              <option value="flight">Flight</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="travelDist">Distance (km)</label>
+            <input type="number" id="travelDist" min="0" step="0.1" placeholder="Enter distance">
+          </div>
+          <div class="form-group">
+            <label for="foodWaste">Food Waste (kg)</label>
+            <input type="number" id="foodWaste" min="0" step="0.1" placeholder="Daily food waste">
+          </div>
+          <div class="form-group">
+            <label for="dietType">Diet Impact</label>
+            <select id="dietType">
+              <option value="vegan">Vegan</option>
+              <option value="vegetarian">Vegetarian</option>
+              <option value="lowMeat">Low Meat</option>
+              <option value="mediumMeat">Medium Meat</option>
+              <option value="highMeat">High Meat</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="plasticUse">Plastic Items Used</label>
+            <input type="number" id="plasticUse" min="0" step="1" value="0" placeholder="Items per day">
+          </div>
+          <div class="form-group">
+            <label for="shoppingHabits">Shopping Habits</label>
+            <select id="shoppingHabits">
+              <option value="minimal">Minimalist</option>
+              <option value="conscious">Conscious Consumer</option>
+              <option value="average">Average</option>
+              <option value="high">High Consumption</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <button type="submit">Log Activities</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon co2-icon">🌍</div>
+        <div class="stat-value" id="monthCO2">0.00</div>
+        <div class="stat-label">CO₂ Saved (kg)</div>
+        <div class="impact-visual">
+          <div class="impact-fill" id="co2Impact" style="width: 0%"></div>
+        </div>
+        <div class="achievement-badge" id="co2Badge" style="display: none;">
+          🌟 Eco Warrior
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon activity-icon">📊</div>
+        <div class="stat-value" id="activityCount">0</div>
+        <div class="stat-label">Eco Activities</div>
+        <div class="impact-visual">
+          <div class="impact-fill" id="activityImpact" style="width: 0%"></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon plastic-icon">♻️</div>
+        <div class="stat-value" id="plasticReduced">0</div>
+        <div class="stat-label">Plastic Reduced</div>
+        <div class="impact-visual">
+          <div class="impact-fill" id="plasticImpact" style="width: 0%"></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon wellness-icon">🧠</div>
+        <div class="stat-value" id="wellnessScore">-</div>
+        <div class="stat-label">Wellness Score</div>
+        <div class="impact-visual">
+          <div class="impact-fill" id="wellnessImpact" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel - Data & Info -->
+  <div class="right-panel">
+    <!-- Activity Log -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Activity Log</div>
+        <div class="month-nav">
+          <button id="prevMonthBtn">&lt;</button>
+          <span id="currentMonth"></span>
+          <button id="nextMonthBtn">&gt;</button>
+        </div>
+      </div>
+      <div class="table-container">
+        <table id="logTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Transport</th>
+              <th>Food Waste</th>
+              <th>Diet</th>
+              <th>CO₂ (kg)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="footprint"></div>
+      <div class="action-buttons">
+        <button id="downloadPdfBtn">Download PDF</button>
+        <button id="emailBtn" class="secondary">Email Report</button>
+      </div>
+    </div>
+
+    <!-- Mental Wellness -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Mindful Living Tips</div>
+      </div>
+      <div class="wellness-tips" id="wellnessTips">
+        <!-- Tips will be dynamically generated here -->
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Personal Details Modal -->
+<div class="modal" id="personalModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">Your Profile & Goals</div>
+      <button class="close-modal" id="closeModalBtn">×</button>
+    </div>
+    <form id="personalForm" novalidate>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="username">Name</label>
+          <input type="text" id="username" required placeholder="Your full name">
+        </div>
+        <div class="form-group">
+          <label for="userLocation">Location</label>
+          <input type="text" id="userLocation" placeholder="Your city/country">
+        </div>
+        <div class="form-group full-width">
+          <label for="monthlyGoals">Monthly Eco Goals</label>
+          <textarea id="monthlyGoals" placeholder="Your sustainability goals for this month..."></textarea>
+        </div>
+        <div class="form-group full-width">
+          <button type="submit">Save Profile</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<footer>
+  <div>TerraWell - Mindful Carbon & Wellness Tracker</div>
+  <div class="team-credit">crafted by Harshit Tripathi - Xtaverse Digital</div>
+</footer>
+
+<script>
+  const { jsPDF } = window.jspdf;
+
+  // Elements
+  const activitySection = document.getElementById('activitySection');
+  const logTable = document.getElementById('logTable');
+  const logTableBody = logTable.querySelector('tbody');
+  const footprintDiv = document.getElementById('footprint');
+  const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+  const emailBtn = document.getElementById('emailBtn');
+  const currentMonthSpan = document.getElementById('currentMonth');
+  const prevMonthBtn = document.getElementById('prevMonthBtn');
+  const nextMonthBtn = document.getElementById('nextMonthBtn');
+  const personalModal = document.getElementById('personalModal');
+  const closeModalBtn = document.getElementById('closeModalBtn');
+  const userProfile = document.getElementById('userProfile');
+  const goalsMarquee = document.getElementById('goalsMarquee');
+  const mobileWarning = document.getElementById('mobileWarning');
+  const tryAnywayBtn = document.getElementById('tryAnywayBtn');
+  const playGameBtn = document.getElementById('playGameBtn');
+  const gameSection = document.getElementById('gameSection');
+  const gameToggle = document.getElementById('gameToggle');
+  const closeGameBtn = document.getElementById('closeGameBtn');
+  const restartGameBtn = document.getElementById('restartGameBtn');
+  const gameBoard = document.getElementById('gameBoard');
+  const gameScore = document.getElementById('gameScore');
+  const gameTimer = document.getElementById('gameTimer');
+  const gameLives = document.getElementById('gameLives');
+  const gameMessage = document.getElementById('gameMessage');
+  const wellnessTips = document.getElementById('wellnessTips');
+  const albumPromotion = document.getElementById('albumPromotion');
+  const closeAlbumBtn = document.getElementById('closeAlbumBtn');
+  const musicPromotionBtn = document.getElementById('musicPromotionBtn');
+
+  // Stats elements
+  const monthCO2 = document.getElementById('monthCO2');
+  const activityCount = document.getElementById('activityCount');
+  const plasticReduced = document.getElementById('plasticReduced');
+  const wellnessScore = document.getElementById('wellnessScore');
+  const userAvatar = document.getElementById('userAvatar');
+  const userName = document.getElementById('userName');
+
+  // Impact visualization elements
+  const co2Impact = document.getElementById('co2Impact');
+  const activityImpact = document.getElementById('activityImpact');
+  const plasticImpact = document.getElementById('plasticImpact');
+  const wellnessImpact = document.getElementById('wellnessImpact');
+  const co2Badge = document.getElementById('co2Badge');
+
+  // Theme controls
+  const themeToggle = document.getElementById('themeToggle');
+
+  // Forms
+  const personalForm = document.getElementById('personalForm');
+  const activityForm = document.getElementById('activityForm');
+
+  // Mindful Tips Database
+  const mindfulTips = [
+    {
+      icon: "🚶",
+      title: "Active Transport",
+      text: "Walking or cycling reduces emissions by 75% compared to driving and improves cardiovascular health."
+    },
+    {
+      icon: "🌱",
+      title: "Plant-Based Diet",
+      text: "A vegan diet can reduce food emissions by 50% and lower risk of chronic diseases."
+    },
+    {
+      icon: "🗑️",
+      title: "Reduce Food Waste",
+      text: "Food waste contributes to 8% of global emissions. Meal planning reduces waste and saves money."
+    },
+    {
+      icon: "💚",
+      title: "Conscious Shopping",
+      text: "Buying less and choosing sustainable products reduces environmental impact and clutter stress."
+    },
+    {
+      icon: "💧",
+      title: "Water Conservation",
+      text: "Shorter showers save 350kg CO₂ yearly and connect you to mindful consumption habits."
+    },
+    {
+      icon: "🌞",
+      title: "Natural Lighting",
+      text: "Using natural light reduces electricity usage by 15% and improves mood and productivity."
+    },
+    {
+      icon: "♻️",
+      title: "Proper Recycling",
+      text: "Correct recycling can reduce landfill emissions by 30% and conserve natural resources."
+    },
+    {
+      icon: "🚲",
+      title: "Bike Commuting",
+      text: "Cycling to work reduces stress, improves fitness, and eliminates transport emissions completely."
+    },
+    {
+      icon: "🌳",
+      title: "Urban Greening",
+      text: "Planting trees around your home can reduce cooling costs by 20% and improve air quality."
+    },
+    {
+      icon: "📱",
+      title: "Digital Minimalism",
+      text: "Reducing digital consumption lowers energy usage and improves mental clarity and focus."
+    },
+    {
+      icon: "🍃",
+      title: "Mindful Breathing",
+      text: "Taking 5-minute breathing breaks reduces stress and increases environmental awareness."
+    },
+    {
+      icon: "🌍",
+      title: "Local Sourcing",
+      text: "Buying local reduces transport emissions by 60% and supports community resilience."
+    }
+  ];
+
+  // Emission data based on research (kg CO₂ equivalents)
+  const emissionFactors = {
+    transport: {
+      walk: 0,
+      bike: 0,
+      ev: 0.05, // Electric vehicle
+      public: 0.08, // Public transport
+      car: 0.21, // Average petrol car
+      flight: 0.25 // Short-haul flight
+    },
+    foodWaste: 2.5, // kg CO₂ per kg of food waste
+    diet: {
+      vegan: 1.5,
+      vegetarian: 2.0,
+      lowMeat: 3.0,
+      mediumMeat: 4.5,
+      highMeat: 6.0
+    },
+    plastic: 0.025, // kg CO₂ per plastic item
+    shopping: {
+      minimal: 1.0,
+      conscious: 2.0,
+      average: 3.5,
+      high: 5.0
+    }
+  };
+
+  // Research-based benchmarks (EPA, WWF, UN Environment Programme)
+  const benchmarks = {
+    avgCO2PerDay: 16.4, // kg CO2 per person per day (US EPA)
+    avgPlasticPerDay: 0.15, // kg plastic waste per person per day (UN Environment)
+    avgActivitiesPerMonth: 20 // Reasonable monthly activity goal
+  };
+
+  const DATA_KEYS = {
+    personal: 'terraWellPersonalDetails',
+    logs: 'terraWellLogs',
+    theme: 'terraWellTheme',
+    albumShown: 'terraWellAlbumShown'
+  };
+
+  let personalDetails = JSON.parse(localStorage.getItem(DATA_KEYS.personal));
+  let activityLogs = JSON.parse(localStorage.getItem(DATA_KEYS.logs)) || [];
+
+  // Month for display
+  let displayedDate = new Date();
+  displayedDate.setDate(1);
+
+  // Game state
+  let gameState = {
+    score: 0,
+    timeLeft: 45,
+    lives: 3,
+    timer: null,
+    itemTimers: [],
+    isPlaying: false,
+    ecoItems: ['🌱', '🚲', '♻️', '💧', '🌞', '🍃', '🌳', '🚶'],
+    wasteItems: ['🚗', '🗑️', '🔥', '🛢️', '📱', '💸', '🛍️', '🍔'],
+    currentItems: []
+  };
+
+  // Initialize theme - default to dark
+  const savedTheme = localStorage.getItem(DATA_KEYS.theme) || 'dark';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+
+  // Check if mobile and show warning
+  function checkMobile() {
+    if (window.innerWidth <= 768) {
+      mobileWarning.classList.add('active');
+    } else {
+      mobileWarning.classList.remove('active');
+    }
+  }
+
+  // Initialize random tips
+  function initializeRandomTips() {
+    // Shuffle tips array
+    const shuffledTips = [...mindfulTips].sort(() => Math.random() - 0.5);
+    
+    // Take first 4 tips
+    const selectedTips = shuffledTips.slice(0, 4);
+    
+    // Clear existing tips
+    wellnessTips.innerHTML = '';
+    
+    // Add new tips
+    selectedTips.forEach(tip => {
+      const tipElement = document.createElement('div');
+      tipElement.className = 'wellness-tip';
+      tipElement.innerHTML = `
+        <h3>${tip.icon} ${tip.title}</h3>
+        <p>${tip.text}</p>
+      `;
+      wellnessTips.appendChild(tipElement);
+    });
+  }
+
+  // Show album promotion
+  function showAlbumPromotion() {
+    albumPromotion.classList.add('active');
+  }
+
+  // Update impact visualization
+  function updateImpactVisualization(impact) {
+    // CO2 impact (0-50kg range)
+    const co2Percentage = Math.min((impact.co2Saved / 50) * 100, 100);
+    co2Impact.style.width = `${co2Percentage}%`;
+    
+    // Activity impact (0-30 activities range)
+    const activityPercentage = Math.min((impact.activityCount / 30) * 100, 100);
+    activityImpact.style.width = `${activityPercentage}%`;
+    
+    // Plastic impact (0-500 items range)
+    const plasticPercentage = Math.min((impact.plasticReduced / 500) * 100, 100);
+    plasticImpact.style.width = `${plasticPercentage}%`;
+    
+    // Wellness impact (0-100 score)
+    const month = displayedDate.getMonth();
+    const year = displayedDate.getFullYear();
+    const filteredLogs = activityLogs.filter(log => {
+      const logDate = new Date(log.date);
+      return logDate.getMonth() === month && logDate.getFullYear() === year;
+    });
+    const wellness = calculateWellnessScore(filteredLogs);
+    const wellnessPercentage = wellness !== '-' ? wellness : 0;
+    wellnessImpact.style.width = `${wellnessPercentage}%`;
+    
+    // Show badge if CO2 saved is significant
+    if (impact.co2Saved > 25) {
+      co2Badge.style.display = 'flex';
+    } else {
+      co2Badge.style.display = 'none';
+    }
+  }
+
+  // Mobile warning handlers
+  tryAnywayBtn.addEventListener('click', () => {
+    mobileWarning.classList.remove('active');
+  });
+
+  playGameBtn.addEventListener('click', () => {
+    mobileWarning.classList.remove('active');
+    startGame();
+  });
+
+  // Album promotion handlers
+  closeAlbumBtn.addEventListener('click', () => {
+    albumPromotion.classList.remove('active');
+  });
+
+  musicPromotionBtn.addEventListener('click', () => {
+    showAlbumPromotion();
+  });
+
+  // Game functions
+  function startGame() {
+    gameSection.classList.add('active');
+    gameState.score = 0;
+    gameState.timeLeft = 45;
+    gameState.lives = 3;
+    gameState.isPlaying = true;
+    gameState.currentItems = [];
+    
+    // Clear any existing timers
+    clearInterval(gameState.timer);
+    gameState.itemTimers.forEach(timer => clearTimeout(timer));
+    gameState.itemTimers = [];
+    
+    updateGameUI();
+    createGameBoard();
+    startGameTimer();
+    startItemSpawning();
+  }
+
+  function createGameBoard() {
+    gameBoard.innerHTML = '';
+    // Create 16 cells (4x4 grid)
+    for (let i = 0; i < 16; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'game-cell hidden';
+      cell.addEventListener('click', () => handleCellClick(cell));
+      gameBoard.appendChild(cell);
+    }
+  }
+
+  function startItemSpawning() {
+    // Spawn new items every 1.5 seconds
+    const spawnInterval = setInterval(() => {
+      if (!gameState.isPlaying) {
+        clearInterval(spawnInterval);
+        return;
+      }
+      
+      spawnNewItem();
+    }, 1500);
+  }
+
+  function spawnNewItem() {
+    const emptyCells = Array.from(document.querySelectorAll('.game-cell.hidden'));
+    if (emptyCells.length === 0) return;
+    
+    const randomCell = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+    const isEcoItem = Math.random() > 0.4; // 60% chance for eco items
+    
+    randomCell.textContent = isEcoItem ? 
+      gameState.ecoItems[Math.floor(Math.random() * gameState.ecoItems.length)] :
+      gameState.wasteItems[Math.floor(Math.random() * gameState.wasteItems.length)];
+    
+    randomCell.className = `game-cell ${isEcoItem ? 'eco-item' : 'waste-item'}`;
+    randomCell.dataset.type = isEcoItem ? 'eco' : 'waste';
+    
+    // Store reference
+    gameState.currentItems.push(randomCell);
+    
+    // Item disappears after 2 seconds
+    const timer = setTimeout(() => {
+      if (randomCell.dataset.type === 'eco' && gameState.isPlaying) {
+        // Lose a life if eco item disappears
+        gameState.lives--;
+        updateGameUI();
+        gameMessage.textContent = 'Missed an eco item! -1 life';
+        gameMessage.className = 'game-message game-error';
+        
+        if (gameState.lives <= 0) {
+          endGame();
+        }
+      }
+      hideItem(randomCell);
+    }, 2000);
+    
+    gameState.itemTimers.push(timer);
+  }
+
+  function hideItem(cell) {
+    cell.className = 'game-cell hidden';
+    cell.textContent = '';
+    delete cell.dataset.type;
+    
+    // Remove from current items
+    const index = gameState.currentItems.indexOf(cell);
+    if (index > -1) {
+      gameState.currentItems.splice(index, 1);
+    }
+  }
+
+  function handleCellClick(cell) {
+    if (!gameState.isPlaying || cell.classList.contains('hidden')) return;
+    
+    const type = cell.dataset.type;
+    
+    if (type === 'eco') {
+      gameState.score += 10;
+      gameMessage.textContent = 'Great! Eco-friendly choice! +10 points';
+      gameMessage.className = 'game-message game-success';
+    } else {
+      gameState.score = Math.max(0, gameState.score - 15);
+      gameState.lives--;
+      gameMessage.textContent = 'Wasteful choice! -15 points & -1 life';
+      gameMessage.className = 'game-message game-error';
+      
+      if (gameState.lives <= 0) {
+        endGame();
+        return;
+      }
+    }
+    
+    hideItem(cell);
+    updateGameUI();
+  }
+
+  function startGameTimer() {
+    clearInterval(gameState.timer);
+    gameState.timer = setInterval(() => {
+      gameState.timeLeft--;
+      updateGameUI();
+      
+      if (gameState.timeLeft <= 0) {
+        endGame();
+      }
+    }, 1000);
+  }
+
+  function updateGameUI() {
+    gameScore.textContent = gameState.score;
+    gameTimer.textContent = gameState.timeLeft;
+    gameLives.textContent = gameState.lives;
+  }
+
+  function endGame() {
+    gameState.isPlaying = false;
+    clearInterval(gameState.timer);
+    gameState.itemTimers.forEach(timer => clearTimeout(timer));
+    gameState.itemTimers = [];
+    
+    let message = '';
+    if (gameState.score >= 200) {
+      message = 'Incredible! You\'re an eco-superhero! 🌟';
+    } else if (gameState.score >= 100) {
+      message = 'Excellent! You\'re an eco-champion! 🏆';
+    } else if (gameState.score >= 50) {
+      message = 'Good job! You\'re on the right track! 👍';
+    } else {
+      message = 'Keep practicing your eco-skills! 💚';
+    }
+    
+    gameMessage.textContent = `Game Over! ${message} Final Score: ${gameState.score}`;
+    gameMessage.className = 'game-message game-success';
+  }
+
+  function formatDate(dateStr) {
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+  
+  function getMonthYearStr(date) {
+    return date.toLocaleString('default', { month: 'long', year: 'numeric' });
+  }
+
+  function updateUIVisibility() {
+    if (!personalDetails) {
+      activitySection.classList.add('hide');
+      personalModal.classList.add('active');
+    } else {
+      activitySection.classList.remove('hide');
+      userAvatar.textContent = personalDetails.name.charAt(0).toUpperCase();
+      userName.textContent = personalDetails.name.split(' ')[0];
+      
+      // Update goals marquee
+      if (personalDetails.goals) {
+        goalsMarquee.innerHTML = `<span>🎯 ${personalDetails.goals}</span>`;
+      }
+    }
+  }
+
+  // Calculate wellness score based on research
+  function calculateWellnessScore(logs) {
+    if (logs.length === 0) return '-';
+    
+    let score = 50; // Base score
+    
+    // Factors affecting mental wellness through eco-activities:
+    const activeTransportRatio = logs.filter(log => 
+      log.transportType === 'walk' || log.transportType === 'bike'
+    ).length / logs.length;
+    
+    const lowImpactDietRatio = logs.filter(log => 
+      log.dietType === 'vegan' || log.dietType === 'vegetarian'
+    ).length / logs.length;
+    
+    const foodWasteReduction = 1 - (logs.reduce((sum, log) => sum + (log.foodWaste || 0), 0) / (logs.length * 0.5));
+    const plasticReduction = 1 - (logs.reduce((sum, log) => sum + (log.plasticUse || 0), 0) / (logs.length * 5));
+    
+    // Research-based scoring:
+    // - Active travel improves mental health
+    // - Plant-based diets correlate with lower depression rates
+    // - Sustainable habits reduce eco-anxiety
+    
+    score += activeTransportRatio * 20;
+    score += lowImpactDietRatio * 15;
+    score += Math.max(0, foodWasteReduction) * 10;
+    score += Math.max(0, plasticReduction) * 5;
+    
+    return Math.min(Math.round(score), 100);
+  }
+
+  // Calculate environmental impact based on research
+  function calculateEnvironmentalImpact(logs) {
+    if (logs.length === 0) return { co2Saved: 0, plasticReduced: 0, activityCount: 0 };
+    
+    const month = displayedDate.getMonth();
+    const year = displayedDate.getFullYear();
+
+    const filteredLogs = logs.filter(log => {
+      const logDate = new Date(log.date);
+      return logDate.getMonth() === month && logDate.getFullYear() === year;
+    });
+
+    // Calculate actual CO2 produced
+    const totalCO2 = filteredLogs.reduce((sum, log) => sum + log.carbonFootprint, 0);
+    
+    // Calculate CO2 saved compared to average person (research-based)
+    const daysInMonth = new Date(year, month+1, 0).getDate();
+    const avgCO2 = benchmarks.avgCO2PerDay * daysInMonth;
+    const co2Saved = Math.max(0, avgCO2 - totalCO2);
+    
+    // Calculate plastic reduced
+    const totalPlastic = filteredLogs.reduce((sum, log) => sum + (log.plasticUse || 0), 0);
+    const avgPlastic = benchmarks.avgPlasticPerDay * daysInMonth * 1000; // Convert to items (approx)
+    const plasticReduced = Math.max(0, avgPlastic - totalPlastic);
+    
+    return {
+      co2Saved: co2Saved,
+      plasticReduced: Math.round(plasticReduced),
+      activityCount: filteredLogs.length
+    };
+  }
+
+  function updateStats() {
+    const impact = calculateEnvironmentalImpact(activityLogs);
+    
+    monthCO2.textContent = impact.co2Saved.toFixed(2);
+    activityCount.textContent = impact.activityCount;
+    plasticReduced.textContent = impact.plasticReduced;
+    
+    // Update impact visualization
+    updateImpactVisualization(impact);
+    
+    // Calculate wellness score
+    const month = displayedDate.getMonth();
+    const year = displayedDate.getFullYear();
+    const filteredLogs = activityLogs.filter(log => {
+      const logDate = new Date(log.date);
+      return logDate.getMonth() === month && logDate.getFullYear() === year;
+    });
+    
+    const wellness = calculateWellnessScore(filteredLogs);
+    wellnessScore.textContent = wellness !== '-' ? wellness : '-';
+  }
+
+  function renderLogs() {
+    logTableBody.innerHTML = '';
+    currentMonthSpan.textContent = getMonthYearStr(displayedDate);
+
+    const month = displayedDate.getMonth();
+    const year = displayedDate.getFullYear();
+
+    const filteredLogs = activityLogs.filter(log => {
+      const logDate = new Date(log.date);
+      return logDate.getMonth() === month && logDate.getFullYear() === year;
+    });
+
+    if (filteredLogs.length === 0) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td colspan="5" style="text-align:center; padding: 2rem; color: var(--text-light);">No activities logged this month. Start by logging your first activity!</td>';
+      logTableBody.appendChild(tr);
+    } else {
+      filteredLogs.forEach(log => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${formatDate(log.date)}</td>
+          <td>${log.transportType ? log.transportType.charAt(0).toUpperCase() + log.transportType.slice(1) : '-'}</td>
+          <td>${log.foodWaste || '0'} kg</td>
+          <td>${log.dietType ? log.dietType.charAt(0).toUpperCase() + log.dietType.slice(1) : '-'}</td>
+          <td>${log.carbonFootprint.toFixed(2)}</td>
+        `;
+        logTableBody.appendChild(tr);
+      });
+    }
+
+    const totalCO2 = filteredLogs.reduce((sum, log) => sum + log.carbonFootprint, 0);
+    footprintDiv.innerHTML = `🌍 Total CO₂ This Month: <strong>${totalCO2.toFixed(2)} kg</strong>`;
+    
+    updateStats();
+  }
+
+  personalForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('username').value.trim();
+    const location = document.getElementById('userLocation').value.trim();
+    const monthlyGoals = document.getElementById('monthlyGoals').value.trim();
+
+    if (!name) {
+      alert('Please enter your name.');
+      return;
+    }
+
+    personalDetails = { name, location, goals: monthlyGoals };
+    localStorage.setItem(DATA_KEYS.personal, JSON.stringify(personalDetails));
+
+    updateUIVisibility();
+    renderLogs();
+    
+    // Close the modal after saving
+    personalModal.classList.remove('active');
+  });
+
+  userProfile.addEventListener('click', () => {
+    personalModal.classList.add('active');
+    if (personalDetails) {
+      document.getElementById('username').value = personalDetails.name || '';
+      document.getElementById('userLocation').value = personalDetails.location || '';
+      document.getElementById('monthlyGoals').value = personalDetails.goals || '';
+    }
+  });
+
+  closeModalBtn.addEventListener('click', () => {
+    personalModal.classList.remove('active');
+  });
+
+  // Close modal when clicking outside
+  personalModal.addEventListener('click', (e) => {
+    if (e.target === personalModal) {
+      personalModal.classList.remove('active');
+    }
+  });
+
+  // Theme toggle
+  themeToggle.addEventListener('click', () => {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem(DATA_KEYS.theme, newTheme);
+  });
+
+  // Game controls
+  gameToggle.addEventListener('click', () => {
+    startGame();
+  });
+
+  closeGameBtn.addEventListener('click', () => {
+    gameSection.classList.remove('active');
+    clearInterval(gameState.timer);
+    gameState.itemTimers.forEach(timer => clearTimeout(timer));
+    gameState.itemTimers = [];
+  });
+
+  restartGameBtn.addEventListener('click', () => {
+    startGame();
+  });
+
+  activityForm.addEventListener('submit', e => {
+    e.preventDefault();
+
+    if (!personalDetails) {
+      alert('Please set up your profile first.');
+      personalModal.classList.add('active');
+      return;
+    }
+
+    const transportType = document.getElementById('transportType').value;
+    const distance = parseFloat(document.getElementById('travelDist').value) || 0;
+    const foodWaste = parseFloat(document.getElementById('foodWaste').value) || 0;
+    const dietType = document.getElementById('dietType').value;
+    const plasticUse = parseInt(document.getElementById('plasticUse').value) || 0;
+    const shoppingHabits = document.getElementById('shoppingHabits').value;
+
+    // Calculate carbon footprint based on research
+    let carbonFootprint = 0;
+    
+    // Transport emissions
+    if (transportType && distance > 0) {
+      carbonFootprint += emissionFactors.transport[transportType] * distance;
+    }
+    
+    // Food waste emissions
+    carbonFootprint += emissionFactors.foodWaste * foodWaste;
+    
+    // Diet emissions (daily average)
+    carbonFootprint += emissionFactors.diet[dietType];
+    
+    // Plastic emissions
+    carbonFootprint += emissionFactors.plastic * plasticUse;
+    
+    // Shopping emissions
+    carbonFootprint += emissionFactors.shopping[shoppingHabits];
+
+    const newLog = {
+      date: new Date().toISOString().split('T')[0],
+      transportType,
+      distance,
+      foodWaste,
+      dietType,
+      plasticUse,
+      shoppingHabits,
+      carbonFootprint,
+    };
+
+    activityLogs.push(newLog);
+    localStorage.setItem(DATA_KEYS.logs, JSON.stringify(activityLogs));
+
+    // Reset to current month if we're logging for a different month
+    const logDate = new Date(newLog.date);
+    if (logDate.getMonth() !== displayedDate.getMonth() || logDate.getFullYear() !== displayedDate.getFullYear()) {
+      displayedDate = new Date(logDate.getFullYear(), logDate.getMonth(), 1);
+    }
+
+    renderLogs();
+    activityForm.reset();
+    
+    // Show success feedback
+    const submitBtn = activityForm.querySelector('button[type="submit"]');
+    const originalText = submitBtn.textContent;
+    submitBtn.textContent = '✓ Logged!';
+    submitBtn.style.background = '#10B981';
+    setTimeout(() => {
+      submitBtn.textContent = originalText;
+      submitBtn.style.background = '';
+    }, 1500);
+  });
+
+  prevMonthBtn.addEventListener('click', () => {
+    displayedDate = new Date(displayedDate.getFullYear(), displayedDate.getMonth() - 1, 1);
+    renderLogs();
+  });
+
+  nextMonthBtn.addEventListener('click', () => {
+    displayedDate = new Date(displayedDate.getFullYear(), displayedDate.getMonth() + 1, 1);
+    renderLogs();
+  });
+
+  downloadPdfBtn.addEventListener('click', () => {
+    const filteredLogs = activityLogs.filter(log => {
+      const logDate = new Date(log.date);
+      return logDate.getMonth() === displayedDate.getMonth() && logDate.getFullYear() === displayedDate.getFullYear();
+    });
+    
+    if (filteredLogs.length === 0) {
+      alert('No data available to download for this month.');
+      return;
+    }
+    
+    const doc = new jsPDF();
+    
+    // Header
+    doc.setFillColor(16, 185, 129);
+    doc.rect(0, 0, 210, 30, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(20);
+    doc.text('TerraWell Report', 105, 18, { align: 'center' });
+    
+    // Month and user info
+    doc.setTextColor(0, 0, 0);
+    doc.setFontSize(12);
+    doc.text(`Month: ${getMonthYearStr(displayedDate)}`, 20, 45);
+    doc.text(`User: ${personalDetails.name}`, 20, 52);
+    if (personalDetails.location) {
+      doc.text(`Location: ${personalDetails.location}`, 20, 59);
+    }
+    
+    // Goals
+    if (personalDetails.goals) {
+      doc.text(`Monthly Goals: ${personalDetails.goals}`, 20, 69);
+    }
+    
+    // Table
+    const tableColumn = ["Date", "Transport", "Food Waste", "Diet", "CO₂ (kg)"];
+    const tableRows = [];
+    
+    filteredLogs.forEach(log => {
+      const logData = [
+        formatDate(log.date),
+        log.transportType ? log.transportType.charAt(0).toUpperCase() + log.transportType.slice(1) : '-',
+        log.foodWaste || '0',
+        log.dietType ? log.dietType.charAt(0).toUpperCase() + log.dietType.slice(1) : '-',
+        log.carbonFootprint.toFixed(2),
+      ];
+      tableRows.push(logData);
+    });
+
+    doc.autoTable({
+      head: [tableColumn],
+      body: tableRows,
+      startY: personalDetails.goals ? 80 : 70,
+      theme: 'grid',
+      styles: { fontSize: 10, cellPadding: 3 },
+      headStyles: { fillColor: [16, 185, 129] },
+    });
+    
+    // Stats
+    const impact = calculateEnvironmentalImpact(filteredLogs);
+    const wellness = calculateWellnessScore(filteredLogs);
+    
+    doc.text(`CO₂ Saved vs Average: ${impact.co2Saved.toFixed(2)} kg`, 20, doc.lastAutoTable.finalY + 15);
+    doc.text(`Plastic Items Reduced: ${impact.plasticReduced}`, 20, doc.lastAutoTable.finalY + 22);
+    doc.text(`Mental Wellness Score: ${wellness !== '-' ? wellness + '/100' : 'N/A'}`, 20, doc.lastAutoTable.finalY + 29);
+    
+    // Footer
+    doc.setFontSize(10);
+    doc.setTextColor(100, 100, 100);
+    doc.text('Every eco-friendly choice contributes to a healthier planet and mind.', 20, doc.lastAutoTable.finalY + 42);
+    doc.text('crafted by Harshit Tripathi - Xtaverse Digital', 20, doc.lastAutoTable.finalY + 49);
+    doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 20, 290);
+
+    doc.save(`TerraWell_${getMonthYearStr(displayedDate).replace(' ', '_')}.pdf`);
+  });
+
+  emailBtn.addEventListener('click', () => {
+    const filteredLogs = activityLogs.filter(log => {
+      const logDate = new Date(log.date);
+      return logDate.getMonth() === displayedDate.getMonth() && logDate.getFullYear() === displayedDate.getFullYear();
+    });
+
+    const totalCO2 = filteredLogs.reduce((sum, log) => sum + log.carbonFootprint, 0);
+    const wellness = calculateWellnessScore(filteredLogs);
+    const impact = calculateEnvironmentalImpact(filteredLogs);
+
+    const subject = `TerraWell Monthly Report - ${getMonthYearStr(displayedDate)}`;
+    const body = `
+Hello ${personalDetails.name},
+
+Here's your monthly eco-activity report for ${getMonthYearStr(displayedDate)}:
+
+${filteredLogs.length === 0 ? 'No activities logged this month.' : filteredLogs.map(log => `
+Date: ${formatDate(log.date)}
+Transport: ${log.transportType ? log.transportType.charAt(0).toUpperCase() + log.transportType.slice(1) : 'None'}
+Food Waste: ${log.foodWaste || 0} kg
+Diet: ${log.dietType ? log.dietType.charAt(0).toUpperCase() + log.dietType.slice(1) : 'Not specified'}
+Plastic: ${log.plasticUse || 0} items
+Shopping: ${log.shoppingHabits ? log.shoppingHabits.charAt(0).toUpperCase() + log.shoppingHabits.slice(1) : 'Not specified'}
+Estimated CO₂: ${log.carbonFootprint.toFixed(2)} kg
+`).join('\n')}
+
+Total Estimated CO₂ Emission: ${totalCO2.toFixed(2)} kg
+CO₂ Saved vs Average: ${impact.co2Saved.toFixed(2)} kg
+Plastic Items Reduced: ${impact.plasticReduced}
+Mental Wellness Score: ${wellness !== '-' ? wellness + '/100' : 'N/A'}
+
+Your eco-friendly efforts are helping create a healthier planet and mind!
+
+Keep up the great work!
+
+🌍 TerraWell - Mindful Carbon & Wellness Tracker
+crafted by Harshit Tripathi - Xtaverse Digital
+    `.trim();
+
+    const mailtoLink = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.open(mailtoLink);
+  });
+
+  // Initialize
+  updateUIVisibility();
+  if (personalDetails) {
+    renderLogs();
+  }
+  
+  // Initialize random tips
+  initializeRandomTips();
+  
+  // Check mobile on load
+  checkMobile();
+  
+  // Add touch support for mobile
+  document.addEventListener('touchstart', function() {}, {passive: true});
+</script>
+
+</body>
+</html>
